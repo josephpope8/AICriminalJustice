@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Beyond the Score: AI and Fairness in Pretrial Justice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF1F4; --surface:#FFFFFF; --ink:#0F1B2D; --muted:#4A5668; --line:#CBD3DD;
+  --accent:#0B6E6E; --accent-ink:#FFFFFF; --alert:#B3203E; --calm:#5B6B82;
+  --head:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;
+  --body:"Source Serif 4",Georgia,"Times New Roman",serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0C1522; --surface:#142133; --ink:#EAF0F7; --muted:#A9B6C7; --line:#2A3A50;
+    --accent:#4FC3C3; --accent-ink:#06222A; --alert:#FF7A92; --calm:#8EA0B8;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0C1522; --surface:#142133; --ink:#EAF0F7; --muted:#A9B6C7; --line:#2A3A50;
+  --accent:#4FC3C3; --accent-ink:#06222A; --alert:#FF7A92; --calm:#8EA0B8;
+}
+html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 var(--body)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:var(--head);line-height:1.1;margin:0;letter-spacing:-.02em}
+h2{font-size:clamp(1.9rem,4vw,2.7rem);font-weight:800;margin-bottom:20px;max-width:20ch}
+h3{font-size:1.25rem;font-weight:700;margin-bottom:8px}
+p{margin:0 0 1em;max-width:66ch}
+
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;flex-wrap:wrap}
+.brand{font:800 1.05rem var(--head);color:var(--ink);text-decoration:none}
+nav ul{display:flex;gap:20px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+nav ul a{font:500 .95rem var(--head);color:var(--muted);text-decoration:none}
+nav ul a:hover{color:var(--ink)}
+
+.hero{padding:72px 0 56px}
+.hero h1{font-size:clamp(2.4rem,7vw,5rem);font-weight:800;max-width:15ch}
+.hero .lede{font-size:1.25rem;color:var(--muted);margin-top:24px;max-width:56ch}
+.chart{margin-top:48px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:28px}
+.chart h2{font-size:1.15rem;font-weight:700;letter-spacing:0;max-width:none;margin-bottom:4px}
+.chart .sub{color:var(--muted);font-size:.95rem;margin-bottom:22px}
+.bar{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center;margin-bottom:14px}
+.bar b{font:700 1rem var(--head)}
+.track{background:var(--bg);border-radius:6px;height:44px;overflow:hidden}
+.fill{height:100%;display:flex;align-items:center;justify-content:flex-end;padding-right:12px;color:#fff;font:800 1.15rem var(--head);width:0;transition:width 1.4s cubic-bezier(.2,.7,.2,1)}
+.fill.a{background:var(--alert);color:#fff}
+.fill.b{background:var(--calm);color:#fff}
+.chart.go .fill.a{width:44.9%}
+.chart.go .fill.b{width:23.5%}
+.chart .src{font-size:.85rem;color:var(--muted);margin:18px 0 0}
+@media (prefers-reduced-motion:reduce){.fill{transition:none}}
+
+section{padding:64px 0;border-top:1px solid var(--line)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.question{background:var(--ink);color:var(--bg);border-radius:10px;padding:28px;font:600 1.3rem/1.35 var(--head)}
+.question small{display:block;font:500 .9rem var(--body);opacity:.75;margin-bottom:10px}
+
+.table-wrap{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;min-width:480px;background:var(--surface);border:1px solid var(--line)}
+th,td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:top;font-size:1rem}
+th{font:700 .95rem var(--head);background:var(--bg)}
+td:first-child{font:700 1rem var(--head);white-space:nowrap}
+
+.lenses{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:8px}
+.lens{border-left:4px solid var(--accent);padding:4px 0 4px 18px}
+.lens p{margin:0}
+
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:28px 0}
+.pillar{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:8px;padding:22px}
+.pillar p{margin:0;font-size:1rem;color:var(--muted)}
+.outcome{font:600 1.15rem/1.4 var(--head);max-width:46ch}
+
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:8px}
+.action{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:22px}
+.action p{margin:0;font-size:1rem;color:var(--muted)}
+.letter{margin-top:36px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:24px}
+.letter pre{white-space:pre-wrap;font:400 1rem/1.6 var(--body);margin:12px 0 18px;max-width:70ch}
+button{font:700 1rem var(--head);background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:12px 20px;cursor:pointer}
+button:hover{filter:brightness(1.1)}
+
+footer{border-top:1px solid var(--line);padding:36px 0 48px;color:var(--muted);font-size:.95rem}
+footer p{max-width:70ch}
+
+@media (max-width:780px){
+  .two,.lenses,.actions,.pillars{grid-template-columns:1fr}
+  .bar{grid-template-columns:1fr;gap:6px}
+  .hero{padding-top:44px}
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top">Beyond the Score</a>
+    <ul>
+      <li><a href="#problem">The problem</a></li>
+      <li><a href="#who">Who is affected</a></li>
+      <li><a href="#ethics">Ethics</a></li>
+      <li><a href="#solution">Our solution</a></li>
+      <li><a href="#act">Take action</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <h1>A risk score isn’t neutral when its mistakes aren’t equal.</h1>
+    <p class="lede">Courts use algorithms to help decide who waits for trial at home and who waits in jail. When those tools get it wrong more often for one group, the cost is someone’s freedom.</p>
+
+    <div class="chart" id="chart" role="img" aria-label="Bar chart: among defendants with no rearrest within two years, 44.9 percent of Black defendants and 23.5 percent of White defendants were classified as higher risk.">
+      <h2>Flagged as higher risk, but not rearrested</h2>
+      <p class="sub">Defendants with no recorded rearrest within two years, Broward County, Florida</p>
+      <div class="bar"><b>Black defendants</b><div class="track"><div class="fill a">44.9%</div></div></div>
+      <div class="bar"><b>White defendants</b><div class="track"><div class="fill b">23.5%</div></div></div>
+      <p class="src">Source: Broward County analysis of the COMPAS pretrial risk tool.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="problem">
+  <div class="wrap two">
+    <div>
+      <h2>The problem</h2>
+      <p>Tools like COMPAS turn a defendant’s information into a risk score that can inform pretrial release decisions. A Broward County analysis showed these tools can lead to unnecessary detention, and that the burden falls disproportionately on Black defendants.</p>
+      <p>The score looks objective because it comes from math. But someone chose what the model predicts, which inputs it uses, and how scores are grouped. Those choices quietly decide whose mistakes matter more.</p>
+    </div>
+    <div class="question">
+      <small>The ethical question</small>
+      How should courts weigh a risk score when its errors can place a greater burden on Black defendants?
+    </div>
+  </div>
+</section>
+
+<section id="who">
+  <div class="wrap">
+    <h2>Who is affected</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Stakeholder</th><th>Role or stake</th></tr></thead>
+        <tbody>
+          <tr><td>Tool developers</td><td>Decide the model’s prediction, inputs, and how scores are grouped.</td></tr>
+          <tr><td>Court officials</td><td>Choose whether to use the tool and how much weight to give its score.</td></tr>
+          <tr><td>Defense attorneys</td><td>Help defendants understand the score and challenge errors that can affect release.</td></tr>
+          <tr><td>Defendants and families</td><td>Bear the consequences of jail time and disruption to personal life.</td></tr>
+          <tr><td>Communities</td><td>Have a stake in public safety and fair treatment by the courts.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="ethics">
+  <div class="wrap">
+    <h2>Two ways to weigh it</h2>
+    <div class="lenses">
+      <div class="lens">
+        <h3>Justice</h3>
+        <p>If judges give these scores weight, a higher false positive rate can expose Black defendants to an unfair share of the risk of detention.</p>
+      </div>
+      <div class="lens">
+        <h3>Utilitarianism</h3>
+        <p>Public safety benefits have to be weighed against the harms of unnecessary detention to defendants, families, and communities.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="solution">
+  <div class="wrap">
+    <h2>Our solution: make the trade-offs visible</h2>
+    <p>These algorithms make quiet choices about whose mistakes matter more, which threatens equal treatment of all defendants. The best way to combat that is transparency. Courts should independently audit error rates by factors like race, and judges should give solid reasons for detention beyond the algorithm’s output.</p>
+    <div class="pillars">
+      <div class="pillar"><h3>Public audits</h3><p>Require regular, independent audits of a tool’s error rates, with results open to the public.</p></div>
+      <div class="pillar"><h3>Stakeholders decide the trade-off</h3><p>Let affected communities, attorneys, and officials weigh in on what “fair” means, instead of leaving it to developers.</p></div>
+      <div class="pillar"><h3>Human review and appeal</h3><p>Guarantee that a person reviews every score, and that defendants have a way to appeal.</p></div>
+    </div>
+    <p class="outcome">The result: fewer wrongful detentions, accountable decisions, and a more equitable justice system.</p>
+  </div>
+</section>
+
+<section id="act">
+  <div class="wrap">
+    <h2>What you can do</h2>
+    <div class="actions">
+      <div class="action"><h3>Learn and share</h3><p>Send this site to friends, classmates, and coworkers. Post it on Facebook, Instagram, or LinkedIn and explain why it matters to you.</p></div>
+      <div class="action"><h3>Bring it to campus</h3><p>Ask your student government to share this site and host a conversation about algorithms in the justice system.</p></div>
+      <div class="action"><h3>Ask your local court</h3><p>Find out whether your county uses a pretrial risk tool, and ask whether its error rates are audited and published.</p></div>
+      <div class="action"><h3>Contact your officials</h3><p>Ask local and state representatives to support audits, human review, and an appeals process.</p></div>
+    </div>
+
+    <div class="letter">
+      <h3>Start with a message</h3>
+      <p>Edit this template and send it to a local official or court administrator.</p>
+      <pre id="msg">Hello,
+
+I’m a resident of your community and I’m concerned about how risk assessment algorithms are used in pretrial release decisions. Analyses of tools like COMPAS have shown they can wrongly flag Black defendants as higher risk far more often than White defendants.
+
+Could you tell me whether our county uses such a tool, and whether its error rates are audited by race and made public? I would also like to know how judges review these scores and how defendants can appeal.
+
+Thank you for your time.</pre>
+      <button id="copy" type="button">Copy message</button>
+      <span id="status" role="status" aria-live="polite" style="margin-left:12px;color:var(--muted)"></span>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>The big lesson:</b> over-reliance on mathematical algorithms is dangerous, especially where a human life can be seriously altered. Bias exists within the justice system, and meaningful steps are needed to eliminate it.</p>
+    <p>Created by Ethan Taylor, Joseph Pope, and Owen Rimes for an engineering ethics course.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var chart=document.getElementById('chart');
+  setTimeout(function(){chart.classList.add('go')},300);
+  var btn=document.getElementById('copy'),st=document.getElementById('status');
+  btn.addEventListener('click',function(){
+    var text=document.getElementById('msg').textContent;
+    function done(ok){st.textContent=ok?'Copied':'Copy failed. Select the text and copy it manually.'}
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){done(true)},function(){done(false)});
+      }else{done(false)}
+    }catch(e){done(false)}
+  });
+})();
+</script>
+</body>
+</html>
